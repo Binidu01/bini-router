@@ -39,3 +39,35 @@ declare module 'virtual:bini-routes' {
   const manifest: { static: string[]; dynamic: string[]; all: string[]; metadata: Record<string, RouteInfo> }
   export default manifest
 }
+
+/**
+ * Default UIs — resolved by the plugin to real sibling modules
+ * (`Spinner.tsx` / `Default404.tsx` / `DefaultError.tsx` next to the plugin entry).
+ */
+declare module 'virtual:bini-defaults' {
+  export function Spinner(): import('react').ReactElement | null
+
+  export interface Default404Props {
+    basename?: string
+  }
+  export function Default404(props?: Default404Props): import('react').ReactElement
+
+  export interface DefaultErrorProps {
+    error?: Error
+    reset?: () => void
+    basename?: string
+  }
+  export function DefaultError(props?: DefaultErrorProps): import('react').ReactElement | null
+
+  export function DefaultSlotFallback(): null
+}
+
+declare module 'bini-router/defaults' {
+  export {
+    Spinner,
+    Default404,
+    DefaultError,
+    DefaultSlotFallback,
+  } from 'virtual:bini-defaults'
+  export type { Default404Props, DefaultErrorProps } from 'virtual:bini-defaults'
+}
