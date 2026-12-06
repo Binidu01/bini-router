@@ -1,6 +1,6 @@
 {
   "name": "bini-router",
-  "version": "2.2.2",
+  "version": "3.0.0",
   "description": "File-based routing, nested layouts, and API routes for Vite + React with MDX support",
   "author": "bini.js",
   "license": "MIT",
@@ -16,6 +16,10 @@
     "./client": {
       "types": "./dist/client.d.ts",
       "default": "./dist/client.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "default": "./dist/runtime.js"
     },
     "./defaults": {
       "types": "./dist/defaults.d.ts",
@@ -38,8 +42,7 @@
       "default": "./dist/DefaultSlotFallback.js"
     },
     "./virtual": {
-      "types": "./virtual.d.ts",
-      "default": "./virtual.d.ts"
+      "types": "./virtual.d.ts"
     },
     "./package.json": "./package.json"
   },
@@ -52,49 +55,55 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "prepublishOnly": "npm run clean && npm run build",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
+    "prepublishOnly": "npm run clean && npm run typecheck && npm run build"
   },
   "dependencies": {
-    "@mdx-js/rollup": "^3.1.0",
-    "@oxc-project/types": "^0.98.0",
-    "@remix-run/node-fetch-server": "^1.0.0",
+    "@hono/node-server": "^2.1.11",
+    "@unhead/react": "^3.4.3",
     "magic-string": "^0.30.0",
+    "node-html-parser": "^9.0.7",
     "oxc-parser": "^0.150.0",
     "oxc-walker": "^1.1.1",
     "react-error-boundary": "^4.0.0",
-    "rou3": "^0.7.0",
-    "tinyglobby": "^0.2.0",
+    "react-router": "^8.5.3",
     "unplugin-auto-import": "^0.19.0"
   },
   "peerDependencies": {
+    "@mdx-js/rollup": "^3.1.0",
     "bini-env": "^2.0.0",
+    "hono": "^4.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.0.0",
     "vite": "^8.0.0"
   },
   "peerDependenciesMeta": {
-    "bini-env": { "optional": false },
-    "react": { "optional": false },
-    "react-dom": { "optional": false },
-    "react-router-dom": { "optional": false },
-    "vite": { "optional": false }
+    "@mdx-js/rollup": {
+      "optional": true
+    },
+    "bini-env": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@mdx-js/rollup": "^3.1.0",
+    "@oxc-project/types": "^0.98.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "bini-env": "2.0.1",
+    "hono": "^4.13.22",
     "oxfmt": "^0.1.0",
     "oxlint": "^1.0.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router-dom": "^7.13.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
-    "vite": "8.3.4"
+    "vite": "^8.4.0"
   },
   "keywords": [
     "vite",
@@ -106,14 +115,14 @@
     "routing",
     "api-routes",
     "layouts",
-    "metadata",
+    "ssg",
+    "unhead",
+    "client-loader",
     "mdx",
     "markdown",
     "oxc",
     "react-19",
-    "react-error-boundary",
-    "rou3",
-    "node-fetch-server"
+    "react-router"
   ],
   "repository": {
     "type": "git",
@@ -124,6 +133,10 @@
     "url": "https://github.com/Binidu01/bini-router/issues"
   },
   "engines": {
-    "node": ">=20.12.0"
+    "node": ">=22.22.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

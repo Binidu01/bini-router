@@ -8,21 +8,17 @@ export function Spinner(): React.ReactElement | null {
   }, []);
   if (!show) return null;
   return (
-    <div className="bini-spinner-root">
-      <div className="bini-spinner-container">
-        <div className="bini-spinner-wrapper">
-          <div className="bini-spinner-outer" />
-          <div className="bini-spinner-inner" />
-        </div>
+    <div className="bini-spinner-root" role="status" aria-label="Loading">
+      <div className="bini-spinner-wrapper">
+        <div className="bini-spinner-outer" />
+        <div className="bini-spinner-inner" />
       </div>
       <style>{`
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { margin: 0; padding: 0; }
-        .bini-spinner-root { min-height: 100vh; width: 100%; }
-        .bini-spinner-container {
-          min-height: 100vh; width: 100%; display: flex;
+        .bini-spinner-root,
+        .bini-spinner-root * { box-sizing: border-box; }
+        .bini-spinner-root {
+          width: 100%; min-height: 40vh; display: flex;
           align-items: center; justify-content: center;
-          background-color: #ffffff;
         }
         .bini-spinner-wrapper { position: relative; width: 3rem; height: 3rem; }
         .bini-spinner-outer {
@@ -39,8 +35,10 @@ export function Spinner(): React.ReactElement | null {
           from { transform: rotate(0deg); } to { transform: rotate(360deg); }
         }
         @media (prefers-color-scheme: dark) {
-          .bini-spinner-container { background-color: #000000; }
           .bini-spinner-outer { border-color: #262626; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bini-spinner-inner { animation-duration: 2s; }
         }
       `}</style>
     </div>

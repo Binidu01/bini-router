@@ -11,6 +11,7 @@ export function DefaultError({
   reset,
   basename = '/',
 }: DefaultErrorProps): React.ReactElement | null {
+  // In dev the bini-overlay shows the error. Without it, the page stays blank.
   if (import.meta.env.DEV) return null;
   const homeHref =
     typeof basename === 'string' && basename !== '/' && basename !== '.' ? basename : '/';
@@ -35,8 +36,8 @@ export function DefaultError({
         </div>
       </div>
       <style>{`
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { margin: 0; padding: 0; }
+        .bini-error-root,
+        .bini-error-root * { box-sizing: border-box; }
         .bini-error-root { min-height: 100vh; width: 100%; }
         .bini-error-container {
           min-height: 100vh; width: 100%; display: flex; flex-direction: column;
@@ -46,12 +47,12 @@ export function DefaultError({
         }
         .bini-error-wrapper { max-width: 28rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; align-items: center; }
         .bini-error-word {
-          font-size: 4.5rem; font-weight: bold; line-height: 1; letter-spacing: -0.025em;
+          margin: 0; font-size: 4.5rem; font-weight: bold; line-height: 1; letter-spacing: -0.025em;
           background: linear-gradient(135deg, #06b6d4, #3b82f6);
           -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .bini-error-title { font-size: 1.5rem; font-weight: 600; color: #000000; }
-        .bini-error-message { color: #737373; max-width: 24rem; margin: 0 auto; }
+        .bini-error-title { margin: 0; font-size: 1.5rem; font-weight: 600; color: #000000; }
+        .bini-error-message { margin: 0 auto; color: #737373; max-width: 24rem; }
         .bini-error-button-row { display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; }
         .bini-error-button {
           display: inline-block; padding: 0.75rem 2rem; border-radius: 0.5rem;
@@ -59,13 +60,13 @@ export function DefaultError({
           text-decoration: none; font-size: 0.875rem; font-weight: 500;
           transition: opacity 0.2s; cursor: pointer; border: none; font-family: inherit;
         }
+        .bini-error-button:hover { opacity: 0.9; }
         .bini-error-secondary {
           display: inline-block; padding: 0.75rem 2rem; border-radius: 0.5rem;
           background: #f5f5f5; color: #000000;
           text-decoration: none; font-size: 0.875rem; font-weight: 500;
           transition: background 0.2s; cursor: pointer; border: none; font-family: inherit;
         }
-        a { text-decoration: none; }
         @media (prefers-color-scheme: dark) {
           .bini-error-container { background-color: #000000; }
           .bini-error-title { color: #ffffff; }

@@ -9,46 +9,34 @@ export default defineConfig({
     'src/Default404.tsx',
     'src/DefaultError.tsx',
     'src/DefaultSlotFallback.tsx',
+    // Must stay a separate entry: the plugin finds dist/runtime.js by filename (resolveSiblingModule).
+    'src/runtime.ts',
   ],
   format: ['esm'],
   dts: true,
-  clean: true,
-  sourcemap: true,
-  splitting: false,
+  // Run `npm run clean` first (prepublishOnly does) so stale files never ship.
+  clean: false,
+  // Sourcemaps point at src/, which is not published.
+  sourcemap: false,
+  // Shared chunks avoid duplicating runtime/defaults code. The sibling entries
+  // (Spinner.js, Default404.js, DefaultError.js, DefaultSlotFallback.js, runtime.js) are still emitted.
+  splitting: true,
   treeshake: true,
   shims: false,
-  target: 'node20',
+  // Node >=22 is required; es2022 keeps browser-facing files (client, defaults) at a safe syntax level.
+  target: 'es2022',
   platform: 'node',
   outExtension() {
     return { js: '.js' };
   },
+  // tsup already externalizes dependencies and peerDependencies, and Node built-ins on platform 'node'.
   external: [
     'vite',
     'react',
     'react-dom',
-    'react-router-dom',
-    'react-error-boundary',
     'hono',
     'hono/cors',
     'bini-env',
-    'fs',
-    'fs/promises',
-    'path',
-    'url',
-    'http',
-    'https',
-    'os',
-    'net',
-    'stream',
-    'stream/promises',
-    'crypto',
-    'buffer',
-    'events',
-    'util',
-    'child_process',
+    /^node:/,
   ],
-  esbuildOptions(options) {
-    options.platform = 'node';
-    options.target = 'node20';
-  },
 });

@@ -4,7 +4,6 @@ export interface Default404Props {
   basename?: string;
 }
 
-
 export function Default404({ basename = '/' }: Default404Props): React.ReactElement {
   const homeHref =
     typeof basename === 'string' && basename !== '/' && basename !== '.' ? basename : '/';
@@ -25,8 +24,8 @@ export function Default404({ basename = '/' }: Default404Props): React.ReactElem
         </div>
       </div>
       <style>{`
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { margin: 0; padding: 0; }
+        .bini-404-root,
+        .bini-404-root * { box-sizing: border-box; }
         .bini-404-root { min-height: 100vh; width: 100%; }
         .bini-404-container {
           min-height: 100vh; width: 100%; display: flex;
@@ -36,11 +35,11 @@ export function Default404({ basename = '/' }: Default404Props): React.ReactElem
         }
         .bini-404-wrapper { max-width: 42rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
         .bini-404-number {
-          font-size: 8rem; font-weight: bold; line-height: 1; letter-spacing: -0.025em;
+          margin: 0; font-size: 8rem; font-weight: bold; line-height: 1; letter-spacing: -0.025em;
           background: linear-gradient(135deg, #06b6d4, #3b82f6);
           -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .bini-404-title { font-size: 1.5rem; font-weight: 600; color: #000000; }
+        .bini-404-title { margin: 0; font-size: 1.5rem; font-weight: 600; color: #000000; }
         .bini-404-message { color: #737373; max-width: 28rem; margin: 0 auto; }
         .bini-404-button {
           display: inline-block; padding: 0.75rem 2rem; border-radius: 0.5rem;
@@ -48,7 +47,7 @@ export function Default404({ basename = '/' }: Default404Props): React.ReactElem
           text-decoration: none; font-size: 0.875rem; font-weight: 500;
           transition: opacity 0.2s; cursor: pointer; border: none;
         }
-        a { text-decoration: none; }
+        .bini-404-button:hover { opacity: 0.9; }
         @media (prefers-color-scheme: dark) {
           .bini-404-container { background-color: #000000; }
           .bini-404-title { color: #ffffff; }
