@@ -2,12 +2,13 @@
 
 File-based routing for Vite and React. Put files in `src/app` and they become routes, with nested layouts, dynamic URLs, page metadata, data loading, error pages and API routes.
 
-Every code example below comes from the bini-router test app and is code that app runs.
+Most code examples below come from the bini-router test app and are code that app runs.
 
 ## Contents
 
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Options](#options)
 - [Routes and URLs](#routes-and-urls)
 - [Layouts](#layouts)
 - [Adding functions to a layout](#adding-functions-to-a-layout)
@@ -26,7 +27,7 @@ Every code example below comes from the bini-router test app and is code that ap
 npm install bini-router react react-dom
 ```
 
-Requires Vite 8 or newer and React 19. React Router is included, so import router helpers (`Link`, `useLocation`, `useParams`, `useLoaderData`, `Form`, `redirect` and the rest) from `bini-router/client`.
+Requires Node.js 22.22 or newer, Vite 8 or newer and React 19. `bini-router` is ESM only: use `import { biniroute } from 'bini-router'`. There is no CommonJS build. React Router is included, so import router helpers (`Link`, `useLocation`, `useParams`, `useLoaderData`, `Form`, `redirect` and the rest) from `bini-router/client`.
 
 ## Quick start
 
@@ -107,6 +108,20 @@ export default function Home() {
 
 Keep `<div id="root"></div>` in `index.html`.
 
+## Options
+
+`biniroute()` takes an optional object. Every option can be left out.
+
+```ts
+biniroute({ bodySizeLimit: 5 * 1024 * 1024, trustProxy: true, autoImport: false })
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `bodySizeLimit` | `1048576` (1 MB) | Largest request body an API route accepts, in bytes. Larger requests get a `413` response. `false` removes the limit. |
+| `trustProxy` | `false` | Use the `X-Forwarded-Host` and `X-Forwarded-Proto` headers when the app runs behind a reverse proxy. |
+| `autoImport` | `true` | Import React and the router helpers (`Link`, `useNavigate`, `useParams` and so on) automatically. Set `false` to import them yourself. |
+
 ## Routes and URLs
 
 Every file in `src/app` becomes a route. Folders with `page.tsx` and flat files both work.
@@ -124,7 +139,7 @@ Every file in `src/app` becomes a route. Folders with `page.tsx` and flat files 
 | `docs/[...slug]/page.tsx` | `/docs/a/b` (one or more segments; `/docs` alone is a 404) |
 | `wiki/[[...path]]/page.tsx` | `/wiki` and `/wiki/a/b` (zero or more segments) |
 
-Files and folders starting with `_` (like `_private/`) are ignored.
+Files and folders starting with `_` (like `_private/`) are ignored, and so are files ending in `.test`, `.spec`, `.stories`, `.d` or `.server`. Keep components, hooks and utilities in `src/`, outside `src/app`, so they never become routes.
 
 A page receives its dynamic values as a `params` prop:
 
@@ -655,6 +670,41 @@ export default {
 ```
 
 If a file exports both named method handlers and a default `fetch`, the named method (such as `GET`) wins for that method.
+
+### Using a Hono app
+
+A file only matches its own path. `src/app/api/memberships.ts` is `/api/memberships` and nothing below it, so a request to `/api/memberships/plans` gets a `404` before your app runs. To serve a whole subtree from one Hono app, make the file a catch-all. `[[...path]]` matches the bare path and everything below it, while `[...path]` needs at least one more segment.
+
+The app receives the full URL, including `/api` and the Vite `base`, so give it a `basePath` with the same prefix:
+
+```ts
+// src/app/api/memberships/[[...path]].ts  ->  /api/memberships and everything below it
+import { Hono } from 'hono'
+
+const app = new Hono().basePath('/api/memberships')
+
+app.get('/', (c) => c.json({ ok: true }))                          // GET   /api/memberships
+app.get('/plans', (c) => c.json({ plans: [] }))                    // GET   /api/memberships/plans
+app.patch('/plans/:id', (c) => c.json({ id: c.req.param('id') }))  // PATCH /api/memberships/plans/:id
+
+export default app
+```
+
+If your Vite `base` is not `/`, include it: `basePath('/myapp/api/memberships')`. Install `hono` yourself when you use it.
+
+### CORS
+
+Add `src/app/api/_cors.ts` and every API route is wrapped with Hono's `cors()` middleware. Export the options as the default export:
+
+```ts
+// src/app/api/_cors.ts
+export default {
+  origin: 'https://example.com',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
+}
+```
+
+This needs `hono` installed. When `src/app/api` exists, `bini-router` also turns off Vite's own dev-server CORS handling, unless you set `server.cors` yourself, so preflight requests reach your API.
 
 `ctx.waitUntil` is available when the host provides it:
 
